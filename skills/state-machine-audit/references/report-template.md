@@ -200,6 +200,22 @@ Do not put a proposed fix in this section. A one-line pointer to `R1` is enough.
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | `specs/JobLease.tla` | M1 | `<can two workers own one job?>` | `AtMostOneOwner`, `OwnerImpliesRunning` | 2 workers, 2 jobs, 2 attempts | `java -jar tla2tools.jar -config JobLease.cfg JobLease.tla` | `<n>` distinct states, no error | `checked-clean` |
 
+**Claim** — fill this before reading any result. A result is valid only for this tuple. **With more than one model row, repeat Claim, Trusted base, Abstraction mapping, and Limits per model** under a `### <model>` heading; if blocks are shared, label each as shared or give the per-model override, so every row maps to exactly one property, bounds set, and identity.
+
+| Field | Value |
+| --- | --- |
+| Property | `<exact invariant/property, and what a violation would mean>` |
+| Coverage | `<entry points, actions, transitions the model represents>` |
+| Bounds | `<inputs, actors, jobs, attempts, time steps>` |
+| Environment assumptions | `<scheduler/fairness, runtime, store, OS, provider, clock>` |
+| Exclusions | `<what the claim leaves out, with reason>` |
+| Identity | `<target revision + module/config version or hash + checker version>` |
+| Staleness | `<current / stale since <change>>` |
+
+**Trusted base**
+
+`<One to three lines: the property statement, the model body semantics (actions, guards, frames, Next, fairness), the mapping, the checker and version, and the external assumptions (runtime, hardware, OS, library, provider) a reader must accept. TLC gives finite-state model checking of an abstraction, not a proof about code, and not "bug-free".>`
+
 **Abstraction mapping**
 
 | Model element | Implementation evidence | Abstraction choice | Consequence |
@@ -210,7 +226,7 @@ Do not put a proposed fix in this section. A one-line pointer to `R1` is enough.
 
 `<What the model omits, what the bounds do not cover, and what a clean result therefore does not establish. If no model was built, replace this section with one line: "No model was requested; reasoning about concurrency is limited to the sequences in section 6.">`
 
-Status labels are `checked-clean`, `checked-violation`, `inconclusive`, `unchecked`, and `not-requested`. An unexecuted model is `unchecked`; a run that started but did not finish is `inconclusive`. Neither is described as verified. A clean check is evidence about the bounded abstraction, not proof that the implementation is correct.
+Status labels are `checked-clean`, `checked-violation`, `inconclusive`, `unchecked`, and `not-requested`. An unexecuted model is `unchecked`; a run that started but did not finish is `inconclusive`. Neither is described as verified. A clean check is evidence about the bounded abstraction, not proof that the implementation is correct. When implementation, property, bounds, semantics, or assumptions change, mark the result stale and re-check; do not carry an old green forward.
 
 ## 8. Recommendations
 

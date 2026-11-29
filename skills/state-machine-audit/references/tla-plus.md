@@ -15,6 +15,29 @@ Do not model a single-writer CRUD enum with no concurrency, no retries, and no e
 
 Formalization is step 6, after reconstruction. A model written from the schema alone encodes guesses; a model written from the reconstruction has evidence behind each action.
 
+## The claim before the model
+
+Write the claim down before writing an action. If it does not fit in a short table, the question is not ready to model.
+
+| Field | Content |
+| --- | --- |
+| Property | The invariant or temporal property stated exactly, and what a violation would mean in product terms |
+| Coverage | The entry points, actions, and transitions the model claims to represent |
+| Bounds | Inputs, actors, jobs, attempts, and time steps the check covers |
+| Environment | Scheduler/fairness, runtime, store, OS, provider, and clock assumptions the claim relies on |
+| Exclusions | Behaviors deliberately outside the claim, each with a reason |
+| Identity | Target revision, module and config version or hash, checker and version, exact command |
+
+A checked result belongs to exactly that tuple. If the implementation, the property, the bounds, the modeled semantics, or an assumption changes, the result is stale: re-run before citing it, or label it stale and say what changed. "Formally verified" is not a synonym for bug-free; a clean check is a clean check of this claim.
+
+Reusing model text — a shared module, invariant, or earlier model — is allowed with its source, revision, and compatible semantics, bounds, and assumptions. What matters is status: carrying a checked result into this target as evidence requires a fresh check, whereas a run with no checker may still reuse text and label the model **unchecked**. A clean result elsewhere does not transfer.
+
+## Trusted base
+
+List what a reader has to trust, and keep it reviewable: the exact property statement, the model body's semantics (handwritten `Init`, actions, guards, frames, `Next` and its fairness), the modeled semantics and mapping to code, the checker and version, and every external assumption about runtime, hardware, OS, library, or provider. Unlike generated proof output, a TLA+ model body is checker input: review its actions and guards against the reconstruction, not just its size. What is mechanical here is trace length and state count, not the model's meaning.
+
+For TLC this is finite-state model checking of a bounded abstraction. It is not a proof about source code or binaries, and a clean run must not be described as "verified code". The Anthropic/Theorem work this skill draws on proves properties over compiled RISC-V instructions in Rocq, with a different trusted base (ISA and Linux semantics, theorem statements, proof checker). That is a different, in places stronger, method: do not import its numbers, its language, or its credibility into a TLC result. Its economy of not reviewing generated proof volume does not transfer, because a TLA+ model body is hand-written specification rather than generated output.
+
 ## Tooling and consent
 
 - Check what exists before planning a run: `java -version`, `tla2tools.jar` on disk or on a known path, `tlc` on `PATH`.
@@ -138,6 +161,8 @@ Notes that matter more than the syntax:
 
 Write the safety properties first, as state predicates over the model variables.
 
+Properties often already exist outside the model: a fuzz or property test that must always pass, an RFC or protocol document, a reference implementation to compare against, an ADR. No-crash, idempotence, roundtrip, ordering, and equivalence are common shapes. Record the provenance next to each invariant and its limits: a test asserts what its author thought to check, so a requirement derived from it can be incomplete or wrong, and a passing suite says nothing about inputs it never generates. Prefer the artifact's stated rule over your paraphrase, and cite it.
+
 | Kind | Example | Caution |
 | --- | --- | --- |
 | Mutual exclusion | `\A j: Cardinality(owner[j]) <= 1` | Trivial if the variable is a set assigned once; meaningful only when two actions can add owners |
@@ -239,7 +264,7 @@ Use exactly one status per model, and `not-requested` when the report has no mod
 | `inconclusive` | Checking started but did not finish or did not close the search: timeout, interruption, memory exhaustion, early stop | How far it got, the bound hit, and what remains unsearched; what was reduced or left unchecked |
 | `not-requested` | No model was built (report-level status) | Why formalization was out of scope |
 
-Never use "verified", "proven", or "correct" as a model status. A clean check is evidence about the abstraction.
+Never use "verified", "proven", or "correct" as a model status. A clean check is evidence about the abstraction. A stale result keeps its original status and is marked stale with what changed; staleness is not a sixth status.
 
 ## Triaging a counterexample
 
@@ -248,7 +273,7 @@ Never use "verified", "proven", or "correct" as a model status. A clean check is
 3. **Check the specification.** The invariant may be stronger than the product requires, or the fairness assumption may be wrong. Confirm with the requirement source; do not silently weaken the invariant to make the run green.
 4. **If the trace is unreachable but suspicious**, record it as suspected with the missing evidence. Do not upgrade it to confirmed because a model found it.
 
-Keep a short model-change log in the report: what changed, which evidence justified it, and whether the previous result still stands. A model edited until it passes is not evidence.
+Keep a model-change log in the report: revision, what changed (model, spec, bounds, semantics), the evidence that justified it, and whether earlier results still stand. Preserve the intended property across revisions instead of adjusting it to fit the model. A patch that makes a run green by changing what is asserted, by loosening a bound that hid the interleaving, or by editing the implementation to satisfy the model is not evidence — it is the failure mode the source article calls reward hacking. Never weaken the property or the code merely to obtain a clean result; re-check after any change and mark superseded runs stale.
 
 ## What a check does not establish
 
@@ -257,5 +282,6 @@ Keep a short model-change log in the report: what changed, which evidence justif
 - It does not model real time, network partitions, or scheduler behavior unless you added actions for them.
 - It does not validate the requirement. A clean check of the wrong invariant is a clean check of the wrong invariant.
 - It does not replace the reconstruction, the findings, or the unknowns list. The report's factual sections stand on code evidence.
+- It does not survive change. A result is bound to the revision, model/config identity, bounds, and assumptions it ran under; after any of those move, the old result is stale, not current.
 
-State the limits in the same section as the result. The honest sentence is: "TLC found no violation of `AtMostOneOwner` and `OwnerImpliesRunning` for two workers, two jobs, and at most two attempts; the abstraction omits lease expiry and email delivery, so duplicate delivery after expiry remains unmodeled."
+State the limits in the same section as the result, tied to the claim identity from above. The honest sentence is: "TLC found no violation of `AtMostOneOwner` and `OwnerImpliesRunning` for two workers, two jobs, and at most two attempts at revision `<sha>`; the abstraction omits lease expiry and email delivery, so duplicate delivery after expiry remains unmodeled."
