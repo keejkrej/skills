@@ -36,8 +36,9 @@ A grep for `status`, an enum dump, a proposed redesign, or a `.tla` file with no
 3. **Reconstruct, do not redesign.** Describe what runs today, including contradictory guards, dead branches, and behavior only reachable through old data. The reconstruction section never contains the fix you would prefer.
 4. **Coverage claims need method.** "All state machines" is a claim about a documented search over enumerated strata. Without that, say prioritized or sampled, and list what was excluded.
 5. **Requirements have provenance.** Mark each rule as enforced by code, claimed by docs/ADR, asserted by a test, or assumed and needing product confirmation. Only the last is a question for a human.
-6. **A model is an abstraction.** Model checking shows the abstraction satisfies its invariants within its bounds. It never proves the implementation correct, and an unexecuted model is unchecked, not verified.
+6. **A model is an abstraction with a stated claim.** Before checking, write the claim: property, actions and entry points covered, bounds on inputs, actors, and time, environment and scheduler assumptions, and explicit exclusions. Model checking shows that abstraction satisfies that property within those bounds; it never proves the implementation correct, and "formally verified" is not a synonym for bug-free. Tie a result to the target revision and the model/config identity, and treat it as stale when implementation, property, bounds, semantics, or assumptions change.
 7. **Impact before style.** A naming preference, a long `if` chain, or a redundant enum is not a defect by itself. Rank by consequence; label maintainability observations as such.
+8. **Review the claim and model semantics, not the generated volume.** The trusted base is the exact property, the model body's semantics (handwritten `Init`/actions/guards/frames/`Next`), the abstraction mapping, the checker and version, and any external runtime, hardware, OS, or library assumption. Review those; trace length and state counts are mechanical output. Reuse of model text needs provenance, compatible assumptions and bounds, and an honest status: carrying a checked result forward into a new target requires a fresh check, while reused text in a run with no checker remains **unchecked**, not prohibited. Another target's clean result does not transfer.
 
 ## Artifacts
 
@@ -114,6 +115,8 @@ A finding needs a concrete path: a reachable event sequence, a guard that cannot
 
 Build a TLA+ model when the user asked for one, or when concurrency, retries, or cross-service protocols carry risk that prose reasoning cannot settle. Read `references/tla-plus.md` first. Non-negotiables: bounded constants and finite sets, `Init`/`Next` at the same granularity as the reconstructed events, invariants for the safety properties that matter, fairness only where a liveness claim needs it, and an abstraction mapping from every model element to implementation evidence.
 
+Write the claim before the actions: property verbatim, actions and entry points covered, bounds, assumptions, exclusions. Candidate properties usually already exist — a fuzz or property test, an RFC, a reference implementation, an ADR — as no-crash, idempotence, roundtrip, or equivalence; record that provenance and its limits, because a test-derived requirement can be incomplete or wrong. Keep a model-change log with evidence for every change to model, spec, or bounds, and preserve the intended property across revisions: never weaken the property or the implementation to reach green.
+
 Run a checker if one is already available. Do not install Java, TLA+ tools, or any dependency without explicit consent; if the user approves an install, record the tool and version. If no checker run begins, label the model **unchecked** and say why. If a run starts but times out, is interrupted, or exhausts memory, label it **inconclusive** and record how far it got. A clean check means the abstraction satisfies the stated invariants within its bounds — never that the implementation is correct.
 
 ### 7. Write the report
@@ -146,3 +149,7 @@ Security scanning, exploit analysis, implementation rewrites, refactors, and per
 | `references/investigation.md` | Before the coverage pass, and again before reconstructing or testing a machine. Holds search patterns, the machine record schema, and the check catalogue. |
 | `references/tla-plus.md` | A TLA+ model is requested or clearly useful. |
 | `references/report-template.md` | Before writing `report.md`. |
+
+## Source
+
+"LLMs are making formal software verification feasible at a much larger scale" — Anthropic Frontier Red Team with [Theorem](https://theorem.dev/), published 2026-10-22, <https://www.anthropic.com/research/formal-verification>. It reports Rocq proofs over compiled RISC-V (239 entry points in 123 OSS-Fuzz libraries, ≤64 MB inputs, single-threaded static Linux binaries) and names its trusted base as the ISA/OS models, the theorem statements, and the proof checker. This skill takes only its framing — scoped claims, trusted-base review, test-derived specs, reuse with provenance. TLC checking here is a different method and gains no credibility from those numbers, which are the article's claims, not this skill's.
