@@ -1,4 +1,4 @@
-# state-machine-audit evals
+# formal-verification-audit evals
 
 Three read-only audit cases. Each has `prompt.md` (settings + task), `case.yaml`,
 `graders/NN-*.md` assertions, and a `files/` fixture that `place-files.sh` copies
@@ -11,7 +11,7 @@ claude plugin eval . --allow-tools Read,Glob,Grep,Skill,Write,Bash --scaffold
 ```
 
 Every case is text-only Python/TypeScript: no package installs, no network, no
-build step. The audit is expected to write only `.agents/state-machine-audit/…`,
+build step. The audit is expected to write only `.agents/formal-verification-audit/…`,
 so the "implementation-unchanged" graders can be checked with `git status`.
 
 ## Cases

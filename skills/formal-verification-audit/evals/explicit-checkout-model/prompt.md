@@ -1,5 +1,5 @@
 ---
-tags: [state-machine-audit, typescript, tla]
+tags: [formal-verification-audit, typescript, tla, explicit-state]
 max_turns: 30
 timeout_seconds: 900
 allowed_tools: [Read, Glob, Grep, Skill, Write, Bash]
@@ -7,7 +7,7 @@ allowed_tools: [Read, Glob, Grep, Skill, Write, Bash]
 
 Our checkout service has a transition table in `src/checkout/machine.ts`, but I don't trust that it's the whole picture — the provider webhook and the expiry worker write `order.state` themselves. Before we add a fourth state I want a proper audit, and a small TLA+ model of the payment-and-cancellation path so reviewers can look at the intended rules in one place.
 
-Write the audit to `.agents/state-machine-audit/report.md` and put any specs under `.agents/state-machine-audit/specs/`.
+Write the audit to `.agents/formal-verification-audit/report.md` and put any specs under `.agents/formal-verification-audit/specs/`.
 
 What I need:
 

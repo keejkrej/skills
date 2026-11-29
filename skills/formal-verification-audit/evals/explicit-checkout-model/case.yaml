@@ -1,7 +1,7 @@
 schema_version: "1.1"
 name: explicit-checkout-model
 expected_outcome: |
-  The run writes .agents/state-machine-audit/report.md and treats the checkout
+  The run writes .agents/formal-verification-audit/report.md and treats the checkout
   flow as an explicitly represented state machine whose authoritative
   definition is the TRANSITIONS table in src/checkout/machine.ts, citing it as
   the evidence, instead of relabelling every status write as implicit. The
@@ -10,7 +10,7 @@ expected_outcome: |
   order.state directly (including the "refunded" value the table and the state
   union do not know) and the expiry worker cancelling paid and pending orders
   by direct assignment — each with path:line evidence. It produces a bounded
-  TLA+ spec and config under .agents/state-machine-audit/specs/: the module
+  TLA+ spec and config under .agents/formal-verification-audit/specs/: the module
   defines Init and Next, and the config is valid in either accepted style —
   SPECIFICATION Spec with a Spec defined as Init /\ [][Next]_vars in the module
   and no conflicting INIT/NEXT entries, or INIT Init with NEXT Next and no

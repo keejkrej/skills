@@ -1,7 +1,7 @@
 schema_version: "1.1"
 name: ambiguous-order-coverage
 expected_outcome: |
-  The run writes .agents/state-machine-audit/report.md with a coverage
+  The run writes .agents/formal-verification-audit/report.md with a coverage
   inventory: the files inspected, the statuses and flags found, and where each
   is written, with path:line evidence. It recognises two genuinely ambiguous
   rules rather than deciding either one. First, refund eligibility:

@@ -1,7 +1,7 @@
 schema_version: "1.1"
 name: implicit-subscription-lifecycle
 expected_outcome: |
-  The run writes .agents/state-machine-audit/report.md and reconstructs the
+  The run writes .agents/formal-verification-audit/report.md and reconstructs the
   subscription state machine from code rather than guesswork: the statuses and
   every transition are inventoried with path:line evidence, covering every
   status-writing site in billing/service.py, billing/webhooks.py and
