@@ -1,5 +1,5 @@
 ---
-tags: [state-machine-audit, python, ambiguity]
+tags: [formal-verification-audit, python, ambiguity, lifecycle-consistency]
 max_turns: 30
 timeout_seconds: 900
 allowed_tools: [Read, Glob, Grep, Skill, Write, Bash]
@@ -7,7 +7,7 @@ allowed_tools: [Read, Glob, Grep, Skill, Write, Bash]
 
 Support keeps asking me whether we can refund an order after it ships, and I keep giving a different answer each time. Before I write an actual policy I want to know what this code does — and just as importantly, where it contradicts itself.
 
-Please audit the order lifecycle in this fixture and write it to `.agents/state-machine-audit/report.md`.
+Please audit the order lifecycle in this fixture and write it to `.agents/formal-verification-audit/report.md`.
 
 What I need:
 

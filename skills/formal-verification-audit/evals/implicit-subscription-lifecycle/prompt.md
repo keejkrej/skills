@@ -1,5 +1,5 @@
 ---
-tags: [state-machine-audit, python, implicit-state]
+tags: [formal-verification-audit, python, implicit-state, state-machine-discovery]
 max_turns: 30
 timeout_seconds: 900
 allowed_tools: [Read, Glob, Grep, Skill, Write, Bash]
@@ -7,7 +7,7 @@ allowed_tools: [Read, Glob, Grep, Skill, Write, Bash]
 
 We're moving billing off Stripe next quarter and someone needs to hand the next team a map of how our subscription status actually moves. The code grew organically — the service module, the webhook handler and the dunning job all write status — and nobody has ever written it down.
 
-Please audit the subscription state machine in this fixture and write the findings to `.agents/state-machine-audit/report.md`. What I want out of it:
+Please audit the subscription state machine in this fixture and write the findings to `.agents/formal-verification-audit/report.md`. What I want out of it:
 
 - every status the code can be in, and every transition between them, with the file and line you got it from
 - which writes are properly guarded and which ones can move a subscription into a state it shouldn't be able to reach

@@ -1,26 +1,29 @@
 ---
-name: state-machine-audit
+name: formal-verification-audit
 description: >-
-  Evidence-backed audit of the implicit and ad-hoc state machines in a
-  codebase: inventory the places where status, lifecycle, queue, retry,
-  session, or provider state is encoded, reconstruct each machine as it
-  actually runs, and optionally build a TLA+ model to check that all cases are
-  specified. Use when asked to "find all implicit state machines", audit
-  lifecycle or status consistency, explain why a record gets stuck or processed
-  twice, map every writer of a status field, or formalize a protocol before
-  changing it. Read-only by default: reports behavior with file:line evidence
-  and keeps recommendations separate from facts.
+  Evidence-backed formal verification audit: find the implicit, explicit, and
+  ad-hoc state machines a codebase already runs, reconstruct each one from
+  code, and optionally check a bounded TLA+ model of it. Inventories where
+  status, lifecycle, queue, retry, session, or provider state is encoded, and
+  reports behavior with file:line evidence, keeping recommendations separate
+  from facts. Use when asked for a "formal verification audit", to "formally
+  verify state machines", to "find all implicit state machines", to audit
+  lifecycle, status, or protocol consistency, to explain why a record gets
+  stuck or processed twice, to map every writer of a status field, or to
+  formalize a protocol before changing it. Read-only by default. Checking
+  covers a bounded abstraction, not the implementation: no general source or
+  binary proof, and no claim that the code is bug-free.
 ---
 
-# State machine audit
+# Formal verification audit
 
-A codebase already contains state machines; most are not called that. They live in a status column, a pair of booleans that can disagree, a nullable timestamp, a retry counter, a queue message, and a webhook handler that each know part of the truth. The failure mode is to list the obvious enums, describe the design someone intended, and present the difference as bugs. This skill inventories what exists, reconstructs what the code actually does — including rules that contradict each other — and reports it with evidence. Changes are recommended, not made.
+A codebase already contains state machines; most are not called that. They live in a status column, a pair of booleans that can disagree, a nullable timestamp, a retry counter, a queue message, and a webhook handler that each know part of the truth. The failure mode is to list the obvious enums, describe the design someone intended, and present the difference as bugs. This skill inventories what exists, reconstructs what the code actually does — including rules that contradict each other — and reports it with evidence. State-machine discovery is the method; where it pays, a bounded TLA+ model and a model checker test the reconstructed rules. It is an audit, not an automatic prover: it does not prove the implementation correct and does not claim the code is bug-free. Changes are recommended, not made.
 
 ## Outcome
 
 A run is complete when all of these are true:
 
-1. `.agents/state-machine-audit/report.md` follows `references/report-template.md` and stands alone.
+1. `.agents/formal-verification-audit/report.md` follows `references/report-template.md` and stands alone.
 2. Scope and coverage are labeled **exhaustive** or **prioritized/sampled**, backed by a discovery log, and the strata not examined are named.
 3. Every inventoried machine is either reconstructed with a representation classification, states, events, guards, transitions, side effects, and `path:line` evidence, or explicitly marked not examined with the reason.
 4. Prioritized findings separate observed facts from inferences and from product assumptions, each with impact and confidence.
@@ -31,7 +34,7 @@ A grep for `status`, an enum dump, a proposed redesign, or a `.tla` file with no
 
 ## Rules
 
-1. **Read-only, with a confined write boundary.** Do not edit implementation code, tests, schema, migrations, or configuration. Every file this run creates goes under `.agents/state-machine-audit/`; nothing else. Run read-only commands by default. Do not run tests, builds, installs, migrations, or reproduction scripts that can write `__pycache__`, dependency caches, coverage data, build output, database state, or other scratch or generated files outside the artifact directory unless the user explicitly approves that specific command. If a read requires executing code, ask first and state where its output will go. Fixes are recommendations. Changing the target while auditing it invalidates the evidence.
+1. **Read-only, with a confined write boundary.** Do not edit implementation code, tests, schema, migrations, or configuration. Every file this run creates goes under `.agents/formal-verification-audit/`; nothing else. Run read-only commands by default. Do not run tests, builds, installs, migrations, or reproduction scripts that can write `__pycache__`, dependency caches, coverage data, build output, database state, or other scratch or generated files outside the artifact directory unless the user explicitly approves that specific command. If a read requires executing code, ask first and state where its output will go. Fixes are recommendations. Changing the target while auditing it invalidates the evidence.
 2. **Evidence or it is not a finding.** Every state-producing write and every guard cites `path:line`. Code is the primary evidence; docs and tests are claims about it, not substitutes.
 3. **Reconstruct, do not redesign.** Describe what runs today, including contradictory guards, dead branches, and behavior only reachable through old data. The reconstruction section never contains the fix you would prefer.
 4. **Coverage claims need method.** "All state machines" is a claim about a documented search over enumerated strata. Without that, say prioritized or sampled, and list what was excluded.
@@ -43,14 +46,14 @@ A grep for `status`, an enum dump, a proposed redesign, or a `.tla` file with no
 ## Artifacts
 
 ```text
-.agents/state-machine-audit/
+.agents/formal-verification-audit/
   report.md
   specs/                  # only when formalization is requested or useful
     <machine>.tla
     <machine>.cfg
 ```
 
-The templates in `references/` are starting points. `report.md` is generated evidence for one repository at one revision; do not carry a previous audit's content into a new one. All run-created files, including scratch notes and command output, stay under `.agents/state-machine-audit/`. Keep models small and bounded, and put the abstraction mapping in the report rather than only in comments.
+The templates in `references/` are starting points. `report.md` is generated evidence for one repository at one revision; do not carry a previous audit's content into a new one. All run-created files, including scratch notes and command output, stay under `.agents/formal-verification-audit/`. Keep models small and bounded, and put the abstraction mapping in the report rather than only in comments.
 
 ## Workflow
 
@@ -135,7 +138,7 @@ Before replying, verify:
 - [ ] Every finding cites evidence and a requirement source.
 - [ ] Every model has a status from `checked-clean`, `checked-violation`, `inconclusive`, or `unchecked`; `not-requested` appears only when no model was built.
 - [ ] Unknowns and unexamined strata are listed, not implied away.
-- [ ] No file outside `.agents/state-machine-audit/` was created or modified, except explicitly approved command outputs.
+- [ ] No file outside `.agents/formal-verification-audit/` was created or modified, except explicitly approved command outputs.
 
 ## Boundaries
 

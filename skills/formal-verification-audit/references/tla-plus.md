@@ -241,7 +241,7 @@ Equivalent classpath form:
 java -cp tla2tools.jar tlc2.TLC -config JobLease.cfg JobLease.tla
 ```
 
-Run TLC from `.agents/state-machine-audit/specs/`, or pass `-metadir` with a path inside the artifact tree, so any checkpoint or metadata files it writes stay within the confined write boundary.
+Run TLC from `.agents/formal-verification-audit/specs/`, or pass `-metadir` with a path inside the artifact tree, so any checkpoint or metadata files it writes stay within the confined write boundary.
 
 Record the exact command, tool version, constants, and result. Read the output for:
 

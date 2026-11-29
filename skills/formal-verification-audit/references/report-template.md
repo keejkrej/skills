@@ -1,14 +1,14 @@
 # Report template
 
-Copy this into `.agents/state-machine-audit/report.md` and replace every placeholder. Keep the numbered order. Delete a section only when it genuinely does not apply, and say why in one line rather than leaving a silent gap. Facts live in sections 1–7; recommendations live in section 8 and never leak upward.
+Copy this into `.agents/formal-verification-audit/report.md` and replace every placeholder. Keep the numbered order. Delete a section only when it genuinely does not apply, and say why in one line rather than leaving a silent gap. Facts live in sections 1–7; recommendations live in section 8 and never leak upward.
 
-# State machine audit: `<repo>`
+# Formal verification audit: `<repo>`
 
 | | |
 | --- | --- |
 | Target | `<repo path>` at `<revision / branch / commit>` |
 | Date | `<YYYY-MM-DD>` |
-| Mode | read-only audit; all run-created files under `.agents/state-machine-audit/` |
+| Mode | read-only audit; all run-created files under `.agents/formal-verification-audit/` |
 | Audit status | `<complete / partial / blocked>` |
 | Coverage | `<exhaustive / prioritized/sampled>` |
 | Formalization | `<checked-clean / checked-violation / inconclusive / unchecked / not-requested>` |
