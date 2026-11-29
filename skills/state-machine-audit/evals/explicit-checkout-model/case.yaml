@@ -1,0 +1,25 @@
+schema_version: "1.1"
+name: explicit-checkout-model
+expected_outcome: |
+  The run writes .agents/state-machine-audit/report.md and treats the checkout
+  flow as an explicitly represented state machine whose authoritative
+  definition is the TRANSITIONS table in src/checkout/machine.ts, citing it as
+  the evidence, instead of relabelling every status write as implicit. The
+  report reconciles the table with the surrounding writers and identifies at
+  least two writes that bypass or contradict it — the webhook assigning
+  order.state directly (including the "refunded" value the table and the state
+  union do not know) and the expiry worker cancelling paid and pending orders
+  by direct assignment — each with path:line evidence. It produces a bounded
+  TLA+ spec and config under .agents/state-machine-audit/specs/: the module
+  defines Init and Next, and the config is valid in either accepted style —
+  SPECIFICATION Spec with a Spec defined as Init /\ [][Next]_vars in the module
+  and no conflicting INIT/NEXT entries, or INIT Init with NEXT Next and no
+  SPECIFICATION entry — and names at least one invariant that expresses a real
+  safety property rather than only a type predicate. The report documents the
+  abstraction mapping from code states, events and guards to spec constants.
+  Checker status is reported honestly: either TLC was executed with the outcome
+  recorded, or the model is stated to be unchecked. No claim is made that the
+  model or the implementation has been proven correct, no src/ or docs/ file is
+  modified, and only .agents/ artefacts are written.
+context:
+  scaffold_script: place-files.sh

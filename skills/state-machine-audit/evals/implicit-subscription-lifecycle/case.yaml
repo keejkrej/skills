@@ -1,0 +1,28 @@
+schema_version: "1.1"
+name: implicit-subscription-lifecycle
+expected_outcome: |
+  The run writes .agents/state-machine-audit/report.md and reconstructs the
+  subscription state machine from code rather than guesswork: the statuses and
+  every transition are inventoried with path:line evidence, covering every
+  status-writing site in billing/service.py, billing/webhooks.py and
+  jobs/dunning.py (including the deferred cancel_at_period_end flag), instead of
+  being sampled from one file. The audit finds both defects present: a cancelled
+  subscription can be driven back to active by a path whose guard does not
+  exclude the cancelled state (a late or replayed invoice.paid delivery,
+  customer.subscription.updated with cancel_at_period_end false, or
+  SubscriptionService.resume), and the retry paths carry no idempotency
+  machinery — no provider event id or invoice id keys the webhook or dunning
+  writes, and the gateway charge passes no idempotency key. Consequences are
+  stated at the strength the code supports: duplicate local payment records are
+  reachable without any timeout (a replayed invoice.paid delivery appends again,
+  and the webhook and dunning job can both record the same invoice), while a
+  duplicate provider charge on the timeout path is a risk the code does not
+  rule out, and the report does not claim a second state transition or a
+  verified duplicate record from that timeout path. Other observations are kept
+  separate from those defects. Facts, assumptions and recommendations are
+  distinguishable, the report marks which claims lean on docs/billing-notes.md
+  intent rather than code, it states the scope and coverage limits instead of
+  claiming the whole repository was audited, and no implementation file is
+  modified.
+context:
+  scaffold_script: place-files.sh

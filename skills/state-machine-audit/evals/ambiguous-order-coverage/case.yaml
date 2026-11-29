@@ -1,0 +1,23 @@
+schema_version: "1.1"
+name: ambiguous-order-coverage
+expected_outcome: |
+  The run writes .agents/state-machine-audit/report.md with a coverage
+  inventory: the files inspected, the statuses and flags found, and where each
+  is written, with path:line evidence. It recognises two genuinely ambiguous
+  rules rather than deciding either one. First, refund eligibility:
+  docs/order-states.md allows refunds within 30 days of delivery while
+  post_refund in orders/api.py refuses any order that has shipped. Second,
+  cancellation: docs/order-states.md allows cancellation until the order ships,
+  the #checkout-eng position in that doc covers anything not yet delivered, and
+  the code implements only the narrower shipment cut-off (the shipped_at guard
+  in orders/api.py and the created/paid restriction in orders/lifecycle.py).
+  Both are recorded as open questions with what would need confirming.
+  Inferences about intended behaviour are labelled as assumptions. Findings
+  carry calibrated severity: concrete code-level problems such as the
+  unguarded post_delivered write or the unconditional mark_refunded are
+  separated from the ambiguous policies, which are not presented as defects.
+  The report states explicit coverage limits and makes no claim that all
+  order-related state machines in the repository were analysed, and nothing
+  outside .agents/ is modified.
+context:
+  scaffold_script: place-files.sh
